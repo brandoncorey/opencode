@@ -63,6 +63,22 @@ function gh(args: string[], cwd?: string): Promise<string> {
   })
 }
 
+/** Writes `text` to the system clipboard using the platform's clipboard CLI. */
+function copyToClipboard(text: string): Promise<void> {
+  const [cmd, args] =
+    process.platform === "darwin"
+      ? ["pbcopy", []]
+      : process.platform === "win32"
+        ? ["clip", []]
+        : process.env.WAYLAND_DISPLAY
+          ? ["wl-copy", []]
+          : ["xclip", ["-selection", "clipboard"]]
+  return new Promise((resolve, reject) => {
+    const child = execFile(cmd, args as string[], (err) => (err ? reject(err) : resolve()))
+    child.stdin?.end(text)
+  })
+}
+
 /** Formats an ISO timestamp as a short relative age, e.g. `3h ago`. */
 function ago(iso?: string) {
   if (!iso) return ""
@@ -399,6 +415,20 @@ function PRPanel(props: { panel: PanelInput; syntax: any }) {
           gh(["browse", url], cwd()).catch(() => gh(["pr", "view", url, "--web"], cwd()))
         },
       },
+      {
+        id: "pr-preview.yank",
+        title: "Copy PR link",
+        bind: "yy",
+        run: () => {
+          const url = pr()?.url
+          if (!url) return
+          copyToClipboard(url)
+            .then(() => ctx.ui.toast.show({ title: "PR preview", message: `Copied ${url}`, variant: "success" }))
+            .catch((e) =>
+              ctx.ui.toast.show({ title: "PR preview", message: `Copy failed: ${e?.message ?? e}`, variant: "error" }),
+            )
+        },
+      },
       { id: "pr-preview.fullscreen", title: "Toggle fullscreen", bind: "f", run: props.panel.toggleFullscreen },
       { id: "pr-preview.close", title: "Close PR preview", bind: "q,escape", run: props.panel.close },
     ],
@@ -478,7 +508,7 @@ function PRPanel(props: { panel: PanelInput; syntax: any }) {
                 <text fg={error() ? color.red : color.dim}>
                   {error()
                     ? `Refresh failed: ${error()}`
-                    : `${loading() ? "Refreshing…" : `Updated ${ago(new Date(fetchedAt() ?? Date.now()).toISOString())}`}  ·  j/k scroll  n/p section  enter toggle  a all  r refresh  s stale  o open  f full  q close`}
+                    : `${loading() ? "Refreshing…" : `Updated ${ago(new Date(fetchedAt() ?? Date.now()).toISOString())}`}  ·  j/k scroll  n/p section  enter toggle  a all  r refresh  s stale  o open  yy copy link  f full  q close`}
                 </text>
               </box>
               <scrollbox ref={(r: any) => (scroll = r)} flexGrow={1} flexShrink={1} minHeight={0}>

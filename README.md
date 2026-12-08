@@ -1,0 +1,10 @@
+# opencode
+
+My [OpenCode](https://opencode.ai) config. Clone to `~/.config/opencode`.
+
+- `opencode.json`: MCP servers, plugins and web search.
+- `cli.json`: TUI settings. Leader is `ctrl+space`; `cmd+h/j/k/l` move focus between panes.
+- `commands/`: custom slash commands (`/standup`, `/steward`).
+- `plugins/pr-preview/`: a collapsible GitHub PR panel. `/pr [number|branch|url]` or `<leader>p` to toggle. Shows title, link, branch and base, merge status, CI checks, reviews with line comments, conversation comments and changed files. Needs the `gh` CLI.
+
+The Slack MCP server reads `SLACK_MCP_CLIENT_ID` and `SLACK_MCP_CLIENT_SECRET` from the environment.

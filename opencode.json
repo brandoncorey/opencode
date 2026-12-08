@@ -1,0 +1,46 @@
+{
+  "websearch": {
+    "provider": "claude-agent"
+  },
+  "plugins": [
+    "@rama_nigg/open-cursor"
+  ],
+  "mcp": {
+    "servers": {
+      "slack": {
+        "type": "remote",
+        "url": "https://mcp.slack.com/mcp",
+        "oauth": {
+          "client_id": "{env:SLACK_MCP_CLIENT_ID}",
+          "client_secret": "{env:SLACK_MCP_CLIENT_SECRET}",
+          "callback_port": 19876,
+          "redirect_uri": "http://127.0.0.1:19876/callback"
+        }
+      },
+      "clickup": {
+        "type": "remote",
+        "url": "https://mcp.clickup.com/mcp"
+      },
+      "figma": {
+        "type": "remote",
+        "url": "https://mcp.figma.com/mcp"
+      },
+      "sentry": {
+        "type": "remote",
+        "url": "https://mcp.sentry.dev/mcp"
+      },
+      "stripe": {
+        "type": "remote",
+        "url": "https://mcp.stripe.com"
+      },
+      "qase": {
+        "type": "remote",
+        "url": "https://mcp.qase.io/mcp"
+      },
+      "avoma": {
+        "type": "remote",
+        "url": "https://mcp.avoma.com/mcp"
+      }
+    }
+  }
+}
